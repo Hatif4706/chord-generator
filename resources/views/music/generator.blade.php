@@ -96,7 +96,7 @@
 
         
         .hist-item { @apply flex items-center gap-3 px-3 py-2.5 rounded-xl border border-border/50 cursor-pointer transition-all duration-150 hover:border-accent/30 hover:bg-accent/5; }
-        .hist-item.active { @apply border-accent/40 bg-accent/8; }
+        .hist-item.active { @apply border-accent/40 bg-accent/10; }
 
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(10px); }
@@ -146,7 +146,7 @@
 
     <!-- HEADER -->
     <header class="py-10 mb-10">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div class="relative shrink-0">
                     <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl relative z-10"
@@ -170,10 +170,9 @@
     </header>
 
   
-    <div class="grid grid-cols-1 lg:grid-cols-[260px_360px_1fr] gap-5 items-start">
-
+    <div class="grid grid-cols-1 xl:grid-cols-[300px_360px_minmax(0,1fr)] gap-5 items-start">
        
-        <div class="lg:sticky lg:top-6">
+        <div class="order-last xl:order-none xl:sticky xl:top-6">
             <div class="rounded-2xl p-5 relative overflow-hidden"
                  style="background:#0e1018;border:1px solid #1f2333;box-shadow:0 8px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);">
                 <div class="absolute top-0 left-6 right-6 h-px" style="background:linear-gradient(90deg,transparent,rgba(139,124,248,.2),transparent);"></div>
@@ -186,38 +185,19 @@
                 </div>
 
                 
-                <div class="flex flex-col gap-1.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-0.5" id="historyList">
+                <div class="flex flex-col gap-1.5 max-h-[520px]  overflow-y-auto custom-scrollbar pr-0.5" id="historyList">
                     <div class="flex flex-col items-center py-8 text-center gap-2" id="historyEmpty">
                         <div class="text-3xl opacity-20">📋</div>
                         <p class="text-muted text-[11px]">Belum ada riwayat.</p>
                     </div>
                     <div class="flex flex-col gap-1.5" id="historyItems"></div>
-                </div>
+                    </div>
 
-                
-<script id="serverHistory" type="application/json">
-<?php
-echo json_encode($histories->map(function ($h) {
-    return [
-        'id' => $h->id,
-        'genre' => $h->genre,
-        'family' => $h->family,
-        'pola' => $h->pola,
-        'bpm' => $h->bpm,
-        'instruments' => $h->instruments,
-        'created_at' => $h->created_at?->diffForHumans(),
-        'filename' => $h->result_data['filename'] ?? null,
-        'sequence' => $h->result_data['sequence'] ?? [],
-        'total_chords' => $h->result_data['total_chords'] ?? 0,
-    ];
-}));
-?>
-</script>
             </div>
         </div>
 
        
-        <div class="lg:sticky lg:top-6">
+        <div class="xl:sticky xl:top-6">
             <div class="rounded-2xl p-6 relative overflow-hidden"
                  style="background:#0e1018;border:1px solid #1f2333;box-shadow:0 8px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);">
                 <div class="absolute top-0 left-8 right-8 h-px" style="background:linear-gradient(90deg,transparent,rgba(0,245,168,.2),transparent);"></div>
@@ -225,7 +205,7 @@ echo json_encode($histories->map(function ($h) {
                 <div class="section-label mb-6">Konfigurasi Lagu</div>
 
                 <div class="mb-5">
-                    <label class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Genre</label>
+                    <label for="genreSelect" class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Genre</label>
                     <select id="genreSelect" onchange="updateFamilies()"
                         class="input-field w-full rounded-xl text-text font-body text-sm py-2.5 px-4 pr-10 outline-none transition-all appearance-none cursor-pointer select-icon"
                         style="background:#080910;border:1px solid #1f2333;">
@@ -236,14 +216,14 @@ echo json_encode($histories->map(function ($h) {
                 </div>
 
                 <div class="mb-5">
-                    <label class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Chord Family</label>
+                    <label for="familySelect" class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Chord Family</label>
                     <select id="familySelect"
                         class="input-field w-full rounded-xl text-text font-body text-sm py-2.5 px-4 pr-10 outline-none transition-all appearance-none cursor-pointer select-icon"
                         style="background:#080910;border:1px solid #1f2333;"></select>
                 </div>
 
                 <div class="mb-5">
-                    <label class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Pola Struktur</label>
+                    <label for="polaSelect" class="block text-[11px] font-mono text-sub mb-2 tracking-widest uppercase">Pola Struktur</label>
                     <select id="polaSelect"
                         class="input-field w-full rounded-xl text-text font-body text-sm py-2.5 px-4 pr-10 outline-none transition-all appearance-none cursor-pointer select-icon"
                         style="background:#080910;border:1px solid #1f2333;">
@@ -255,7 +235,7 @@ echo json_encode($histories->map(function ($h) {
 
                 <div class="mb-6">
                     <div class="flex items-center justify-between mb-3">
-                        <label class="block text-[11px] font-mono text-sub tracking-widest uppercase">BPM / Tempo</label>
+                        <label for="bpmRange" class="block text-[11px] font-mono text-sub tracking-widest uppercase">BPM / Tempo</label>
                         <span class="font-mono text-[13px] text-accent font-bold px-2.5 py-0.5 rounded-md"
                               style="background:rgba(0,245,168,.08);border:1px solid rgba(0,245,168,.15);" id="bpmVal">{{ $options['bpm_range']['default'] }} BPM</span>
                     </div>
@@ -276,7 +256,7 @@ echo json_encode($histories->map(function ($h) {
                     <div class="grid grid-cols-2 gap-2">
                         @foreach($options['instruments'] as $inst)
                             <label class="inst-label">
-                                <input type="checkbox" name="instruments[]" value="{{ $inst }}" class="peer hidden"
+                                <input type="checkbox" name="instruments[]" value="{{ $inst }}" class="peer sr-only"
                                        {{ in_array($inst, ['Piano','Bass','Guitar']) ? 'checked' : '' }}>
                                 <div class="w-4 h-4 rounded-md flex items-center justify-center transition-all shrink-0 border-[1.5px] peer-checked:bg-accent peer-checked:border-accent" style="border-color:#2e3450;">
                                     <svg class="w-2.5 h-2.5 text-black peer-checked:block hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -337,7 +317,7 @@ echo json_encode($histories->map(function ($h) {
                     
                     <div class="flex items-center gap-4 mb-5">
                        
-                        <button id="playBtn" onclick="togglePlay()"
+                        <button id="playBtn" onclick="togglePlay()" aria-label="Putar atau jeda"
                             class="relative w-14 h-14 rounded-full shrink-0 flex items-center justify-center transition-all duration-200 hover:scale-105"
                             style="background:linear-gradient(135deg,#00f5a8,#00c987);box-shadow:0 4px 20px rgba(0,245,168,.35);">
                             <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" class="fill-black ml-0.5"><path d="M8 5v14l11-7z"/></svg>
@@ -349,15 +329,14 @@ echo json_encode($histories->map(function ($h) {
                             <div class="text-[14px] text-text font-semibold mt-1 truncate" id="playerMeta">—</div>
                         </div>
 
-                        <!-- Download button -->
-                        <!-- <button id="downloadBtn" onclick="downloadAudio()"
+                        <button id="downloadBtn" onclick="downloadAudio()"
                             class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-[11px] text-sub hover:text-accent transition-all shrink-0"
                             style="background:#080910;border:1px solid #1f2333;">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
                             <span id="downloadBtnText">UNDUH</span>
-                        </button> -->
+                        </button>
                     </div>
 
                 
@@ -371,7 +350,7 @@ echo json_encode($histories->map(function ($h) {
                         
                         <div class="relative w-full group">
                             <input type="range"
-                                   id="seekBar"
+                                   id="seekBar" aria-label="Posisi lagu"
                                    class="seek-slider w-full h-1 rounded-full appearance-none outline-none cursor-pointer"
                                    min="0" max="100" step="0.1" value="0"
                                    style="background:linear-gradient(90deg, #00f5a8 0%, #1f2333 0%);"
@@ -442,7 +421,7 @@ echo json_encode($histories->map(function ($h) {
                                     onclick="filterTable('reff', this)">Reff</button>
                         </div>
                     </div>
-                    <div class="rounded-xl overflow-hidden border custom-scrollbar max-h-[340px] overflow-y-auto" style="border-color:#1f2333;">
+                    <div class="rounded-xl overflow-hidden border custom-scrollbar max-h-[500px] overflow-y-auto" style="border-color:#1f2333;">
                         <table class="w-full text-left border-collapse">
                             <thead style="background:#12151f;position:sticky;top:0;z-index:10;">
                                 <tr>
@@ -462,7 +441,7 @@ echo json_encode($histories->map(function ($h) {
 </div>
 
 
-<div id="toast"
+<div id="toast" role="alert"
      class="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-medium transition-all duration-300 translate-y-6 opacity-0 pointer-events-none"
      style="background:#12151f;border:1px solid rgba(255,61,94,.3);color:#ff3d5e;box-shadow:0 8px 40px rgba(0,0,0,.6);">
     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -471,7 +450,7 @@ echo json_encode($histories->map(function ($h) {
     <span id="toastMsg">Error</span>
 </div>
 
-<div id="toastSuccess"
+<div id="toastSuccess" role="status"
      class="fixed bottom-6 right-6 z-[999] flex items-center gap-3 px-5 py-3.5 rounded-xl text-sm font-medium transition-all duration-300 translate-y-6 opacity-0 pointer-events-none"
      style="background:#12151f;border:1px solid rgba(0,245,168,.3);color:#00f5a8;box-shadow:0 8px 40px rgba(0,0,0,.6);">
     <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -484,6 +463,8 @@ echo json_encode($histories->map(function ($h) {
 
 const OPTIONS       = @json($options);
 const CSRF          = document.querySelector('meta[name="csrf-token"]').content;
+const STATUS_URL    = '{{ route("music.api-status") }}';
+const GENERATE_URL  = '{{ route("music.generate") }}';
 const HISTORY_URL   = '{{ route("music.history.list") }}';
 const DELETE_URL    = '{{ url("music/history") }}';
 const AUDIO_BASE    = '{{ url("music/audio") }}';
@@ -510,11 +491,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (firstFilter) firstFilter.classList.add('active');
 
 
-    try {
-        const raw = JSON.parse(document.getElementById('serverHistory').textContent);
-        historyData = raw;
-        renderHistoryList();
-    } catch(e) { console.warn('History parse error', e); }
+    loadHistory();
 });
 
 
@@ -552,7 +529,7 @@ async function checkApiStatus() {
     const dot   = badge.querySelector('.api-dot');
     const span  = document.getElementById('apiStatus');
     try {
-        const r = await fetch('/music/api-status', { signal: AbortSignal.timeout(5000) });
+        const r = await fetch(STATUS_URL, { signal: AbortSignal.timeout(5000) });
         const d = await r.json();
         if (d.online) {
             dot.style.background = '#00f5a8';
@@ -580,9 +557,9 @@ async function generateMusic() {
     const mi2 = setInterval(() => { document.getElementById('loadingMsg').textContent = msgs[(++mi) % msgs.length]; }, 2000);
 
     try {
-        const res    = await fetch('/music/generate', {
+        const res    = await fetch(GENERATE_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF },
             body: JSON.stringify(payload),
         });
         const result = await res.json();
@@ -608,20 +585,22 @@ function setLoading(on) {
     document.getElementById('btnIcon').innerHTML     = on
         ? '<svg class="animate-spin h-4 w-4 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>'
         : '▶';
-    document.getElementById('emptyState').style.display   = 'none';
-    document.getElementById('loadingState').style.display = on ? 'block' : 'none';
-    document.getElementById('playerCard').style.display   = on ? 'none' : '';
-    document.getElementById('statsBar').style.display     = on ? 'none' : '';
-    document.getElementById('sequenceCard').style.display = on ? 'none' : '';
+    // Gagal generate: kembalikan hasil sebelumnya, atau kartu kosong bila belum ada
+    const showCards = !on && audioUrl;
+    document.getElementById('emptyState').style.display   = on || audioUrl ? 'none' : 'flex';
+    document.getElementById('loadingState').style.display = on ? 'flex' : 'none';
+    document.getElementById('playerCard').style.display   = showCards ? 'block' : 'none';
+    document.getElementById('statsBar').style.display     = showCards ? 'grid' : 'none';
+    document.getElementById('sequenceCard').style.display = showCards ? 'block' : 'none';
 }
 
 function showResult(data, payload) {
-    setLoading(false);
     buildWaveform();
     activeHistId = data.history_id ?? null;
 
     // Load audio
     loadAudioSrc(data.mp3_url, data.filename);
+    setLoading(false);
     document.getElementById('playerFilename').textContent = data.filename;
     document.getElementById('playerMeta').textContent     = `${payload.genre} · ${payload.family} · ${payload.pola}`;
     document.getElementById('playerCard').style.display   = 'block';
@@ -887,7 +866,8 @@ function renderHistoryList() {
                     }
                 </button>` : ''}
                 <button onclick="event.stopPropagation();deleteHistoryItem(${h.id})"
-                    class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-danger/10 hover:text-danger text-muted transition-all">
+                    title="Hapus" aria-label="Hapus riwayat"
+                    class="xl:opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-lg hover:bg-danger/10 hover:text-danger text-muted transition-all">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
             </div>`;
@@ -984,20 +964,20 @@ async function deleteHistoryItem(id) {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': CSRF, 'Content-Type': 'application/json' }
         });
-        if (res.ok) {
-            if (activeHistId === id) {
-              
-                const audio = document.getElementById('audioPlayer');
-                audio.pause();
-                isPlaying = false;
-                clearInterval(barAnimInterval);
-                document.getElementById('playerCard').style.display = 'none';
-                activeHistId = null;
-            }
-            historyData = historyData.filter(h => h.id !== id);
-            renderHistoryList();
-            showToastSuccess('Riwayat dihapus.');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (activeHistId === id) {
+          
+            const audio = document.getElementById('audioPlayer');
+            audio.pause();
+            isPlaying = false;
+            clearInterval(barAnimInterval);
+            audioUrl = null;
+            activeHistId = null;
+            setLoading(false);
         }
+        historyData = historyData.filter(h => h.id !== id);
+        renderHistoryList();
+        showToastSuccess('Riwayat dihapus.');
     } catch { showToast('Gagal menghapus riwayat.'); }
 }
 

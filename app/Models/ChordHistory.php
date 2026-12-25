@@ -14,14 +14,4 @@ class ChordHistory extends Model
         'instruments' => 'array',
         'result_data' => 'array',
     ];
-
-    public function getPolaLabelAttribute(): string
-    {
-        return $this->pola;
-    }
-
-    public function getInstrumentListAttribute(): string
-    {
-        return implode(', ', $this->instruments ?? []);
-    }
 }

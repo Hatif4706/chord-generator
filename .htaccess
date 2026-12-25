@@ -1,0 +1,3 @@
+# Safety net when the web root is not set to public/: never serve .env, database or .git.
+RewriteEngine On
+RewriteRule ^(?!public/)(.*)$ public/$1 [L]

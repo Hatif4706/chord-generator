@@ -36,7 +36,8 @@ return [
     ],
 
     'music_api' => [
-    'url' => env('MUSIC_API_URL', 'http://localhost:8000'),
-],
+        'url' => env('MUSIC_API_URL', 'http://127.0.0.1:8000'),
+        'audio_path' => base_path('python-api/kumpulan_lagu'),
+    ],
 
 ];

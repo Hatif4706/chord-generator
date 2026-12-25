@@ -1,0 +1,11 @@
+name: chord-generator
+services:
+  music-api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000" # only this computer; the browser talks to Laravel, not to this API
+    volumes:
+      - ./kumpulan_lagu:/app/kumpulan_lagu
+    environment:
+      TZ: Asia/Jakarta
+    restart: unless-stopped

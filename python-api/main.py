@@ -1,63 +1,27 @@
 """
 ==========================================================
   CHORD MUSIC GENERATOR — FastAPI Backend
-  Jalankan: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+  Jalankan: docker compose up -d --build
   Docs:     http://localhost:8000/docs
 ==========================================================
 """
 
-import random
 import os
-import ctypes
 import platform
-import shutil
-import subprocess
+import random
+import uuid
+import numpy as np
 import pretty_midi
-import fluidsynth
+import scipy.io.wavfile as wav
 from collections import deque
 from datetime import datetime
 from pydub import AudioSegment
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List, Optional
 
-# Load FluidSynth DLL dari folder yang sama dengan main.py
-_here = os.path.dirname(os.path.abspath(__file__))
-os.add_dll_directory(_here)
-_dll = os.path.join(_here, "libfluidsynth-3.dll")
-if os.path.exists(_dll):
-    ctypes.cdll.LoadLibrary(_dll)
 
-# Paksa load DLL dari folder lokal
-dll_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libfluidsynth-3.dll")
-if os.path.exists(dll_path):
-    import ctypes
-    ctypes.cdll.LoadLibrary(dll_path)
-
-
-# HELPER: DETEKSI FLUIDSYNTH & SOUNDFONT
-
-def find_fluidsynth() -> Optional[str]:
-    """Cari executable fluidsynth di PATH atau lokasi umum."""
-    # Cek PATH fluidsynth
-    found = shutil.which("fluidsynth")
-    if found:
-        return found
-
-    # Fallback lokasi Windows jika tidak ada di PATH
-    windows_paths = [
-        r"C:\tools\fluidsynth\bin\fluidsynth.exe",
-        r"C:\Program Files\FluidSynth\bin\fluidsynth.exe",
-        r"C:\Program Files (x86)\FluidSynth\bin\fluidsynth.exe",
-    ]
-    for p in windows_paths:
-        if os.path.exists(p):
-            return p
-
-    return None
-
+# HELPER: DETEKSI SOUNDFONT
 
 def find_soundfont() -> Optional[str]:
     """Cari file soundfont .sf2 secara otomatis sesuai OS."""
@@ -97,9 +61,8 @@ def find_soundfont() -> Optional[str]:
         os.path.expanduser("~/soundfonts/FluidR3_GM.sf2"),
         os.path.expanduser("~/.local/share/sounds/sf2/FluidR3_GM.sf2"),
         "/soundfonts/FluidR3_GM.sf2",
-
-os.path.join(os.path.dirname(__file__), "soundfonts", "GeneralUser_GS.sf2"),
-os.path.join(os.path.dirname(__file__), "soundfonts", "FluidR3_GM.sf2"),
+        os.path.join(os.path.dirname(__file__), "soundfonts", "GeneralUser_GS.sf2"),
+        os.path.join(os.path.dirname(__file__), "soundfonts", "FluidR3_GM.sf2"),
     ]
     for path in extra:
         if os.path.exists(path):
@@ -114,15 +77,8 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],        # Ganti dengan domain Laravel kamu di production
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-OUTPUT_FOLDER = "kumpulan_lagu"
+# Laravel membaca dan menghapus MP3 langsung dari folder ini
+OUTPUT_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kumpulan_lagu")
 os.makedirs(OUTPUT_FOLDER, exist_ok=True)
 
 
@@ -140,7 +96,7 @@ class TreeNode:
 
 NOTE_MIDI = {
     'C2': 36, 'D2': 38, 'E2': 40, 'F2': 41, 'G2': 43, 'A2': 45, 'B2': 47,
-    'C3': 48, 'D3': 50, 'E3': 52, 'F3': 53, 'F#3': 54, 'G3': 55,
+    'C3': 48, 'C#3': 49, 'D3': 50, 'E3': 52, 'F3': 53, 'F#3': 54, 'G3': 55,
     'A3': 57, 'A#3': 58, 'B3': 59,
     'C4': 60, 'C#4': 61, 'D4': 62, 'E4': 64, 'F4': 65, 'G4': 67,
     'A4': 69, 'B4': 71
@@ -217,7 +173,6 @@ class ChordItem(BaseModel):
 class GenerateResponse(BaseModel):
     status:   str
     sequence: List[ChordItem]
-    mp3_url:  str
     filename: str
     total_chords: int
 
@@ -262,9 +217,6 @@ def generate_chord_sequence(genre: str, family: str, pola_pilihan: str):
 
 
 def render_audio(queue_data, instruments: list, bpm: int) -> Optional[str]:
-    import numpy as np
-    import fluidsynth
-
     pm = pretty_midi.PrettyMIDI(initial_tempo=bpm)
     duration_per_beat = 60.0 / bpm
 
@@ -305,9 +257,11 @@ def render_audio(queue_data, instruments: list, bpm: int) -> Optional[str]:
     for midi_inst in midi_instruments.values():
         pm.instruments.append(midi_inst)
 
-    timestamp      = datetime.now().strftime("%Y%m%d_%H%M%S")
+    # uuid: dua request di detik yang sama tidak boleh menimpa file satu sama lain
+    timestamp      = f"{datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex}"
     inst_tag       = "_".join(instruments).replace(" ", "")
     temp_midi      = os.path.join(OUTPUT_FOLDER, f"temp_{timestamp}.mid")
+    temp_wav       = os.path.join(OUTPUT_FOLDER, f"temp_{timestamp}.wav")
     final_mp3      = os.path.join(OUTPUT_FOLDER, f"lagu_{inst_tag}_{timestamp}.mp3")
     final_filename = os.path.basename(final_mp3)
 
@@ -334,13 +288,10 @@ def render_audio(queue_data, instruments: list, bpm: int) -> Optional[str]:
         audio_data = np.int16(audio_data / np.max(np.abs(audio_data)) * 32767)
 
         # Simpan sebagai WAV sementara lalu convert ke MP3
-        temp_wav = os.path.join(OUTPUT_FOLDER, f"temp_{timestamp}.wav")
-        import scipy.io.wavfile as wav
         wav.write(temp_wav, 44100, audio_data)
 
         sound = AudioSegment.from_wav(temp_wav)
         sound.export(final_mp3, format="mp3", bitrate="192k")
-        os.remove(temp_wav)
         print(f"[INFO] MP3 berhasil dibuat: {final_filename}")
         return final_filename
 
@@ -348,8 +299,11 @@ def render_audio(queue_data, instruments: list, bpm: int) -> Optional[str]:
         print(f"[ERROR] Gagal render audio: {e}")
         return None
     finally:
-        if os.path.exists(temp_midi):
-            os.remove(temp_midi)
+        for temp in (temp_midi, temp_wav):
+            if os.path.exists(temp):
+                os.remove(temp)
+
+
 # ROUTES
 @app.get("/")
 def root_info():
@@ -400,36 +354,6 @@ def generate_music(req: GenerateRequest):
         status="ok",
         sequence=[ChordItem(seksi=i["seksi"], akor=i["akor"], notes=i["notes"])
                   for i in sequence_list],
-        mp3_url=f"/audio/{filename}",
         filename=filename,
         total_chords=len(sequence_list),
     )
-
-
-@app.get("/audio/{filename}")
-def serve_audio(filename: str):
-    """Serve file MP3 yang sudah digenerate."""
-    # Cegah path traversal
-    if ".." in filename or "/" in filename:
-        raise HTTPException(400, detail="Nama file tidak valid")
-
-    filepath = os.path.join(OUTPUT_FOLDER, filename)
-    if not os.path.exists(filepath):
-        raise HTTPException(404, detail="File tidak ditemukan")
-
-    return FileResponse(filepath, media_type="audio/mpeg",
-                        filename=filename)
-
-
-@app.delete("/audio/{filename}")
-def delete_audio(filename: str):
-    """Hapus file MP3 (opsional, untuk cleanup)."""
-    if ".." in filename or "/" in filename:
-        raise HTTPException(400, detail="Nama file tidak valid")
-
-    filepath = os.path.join(OUTPUT_FOLDER, filename)
-    if not os.path.exists(filepath):
-        raise HTTPException(404, detail="File tidak ditemukan")
-
-    os.remove(filepath)
-    return {"status": "deleted", "filename": filename}

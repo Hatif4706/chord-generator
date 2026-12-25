@@ -55,3 +55,11 @@ Homestead.json
 .env.production
 .phpactor.json
 auth.json
+
+# Python API: isi dibuat ulang oleh Docker
+/python-api/venv
+/python-api/fluidsynth*
+/python-api/*.dll
+/python-api/kumpulan_lagu/*
+!/python-api/kumpulan_lagu/.gitignore
+__pycache__/
