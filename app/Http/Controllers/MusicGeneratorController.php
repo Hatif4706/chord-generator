@@ -131,7 +131,7 @@ class MusicGeneratorController extends Controller
                 'pola'       => $h->pola,
                 'bpm'        => $h->bpm,
                 'instruments'=> $h->instruments,
-                'created_at' => $h->created_at->diffForHumans(),
+                'created_at' => $h->created_at->locale('id')->diffForHumans(),
                 'filename'   => $h->result_data['filename'] ?? null,
                 'sequence'   => $h->result_data['sequence'] ?? [],
                 'total_chords' => $h->result_data['total_chords'] ?? 0,

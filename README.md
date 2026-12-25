@@ -10,7 +10,7 @@ Membuat progres chord otomatis dengan algoritma Tree dan Queue, lalu merendernya
 
 - PHP 8.3+ dengan ekstensi `pdo_sqlite`, dan Composer
 - Docker Desktop (Python, FluidSynth, ffmpeg, dan soundfont sudah termasuk di dalam image)
-- Koneksi internet saat membuka halaman, karena Tailwind dan font dimuat dari CDN
+- Koneksi internet hanya untuk font (Fontshare dan Google Fonts); tanpa internet halaman tetap jalan dengan font bawaan sistem
 
 ## Instalasi
 
